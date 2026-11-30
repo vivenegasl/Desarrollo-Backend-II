@@ -188,4 +188,20 @@ class ExpedienteMedicoServiceTest {
         // Then
         verify(expedienteMedicoRepository, times(1)).deleteById(100L);
     }
+
+    @Test
+    @DisplayName("CP-EXP-08: Fallo al crear expediente si el usuario no tiene rol VETERINARIO (Excepción de Control)")
+    void agregarRegistro_UsuarioNoEsVeterinario_LanzaExcepcion() {
+        // Given
+        Usuario cliente = Usuario.builder().id(3L).rol(Rol.CLIENTE).build();
+        when(mascotaRepository.findById(1L)).thenReturn(Optional.of(mascotaMock));
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(cliente));
+
+        // When / Then
+        assertThatThrownBy(() -> expedienteMedicoService.agregarRegistro(1L, 3L, new ExpedienteMedico()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("El usuario asignado no tiene el rol de veterinario");
+
+        verify(expedienteMedicoRepository, never()).save(any(ExpedienteMedico.class));
+    }
 }

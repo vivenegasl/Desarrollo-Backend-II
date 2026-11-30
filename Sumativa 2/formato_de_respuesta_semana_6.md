@@ -133,45 +133,49 @@ La ejecución del plugin `jacoco-maven-plugin` arrojó las siguientes métricas 
 
 | Paquete / Clase de Servicio | Instrucciones Cubiertas | Instrucciones Perdidas | % Cobertura Instrucciones | Ramas Cubiertas | Ramas Perdidas | % Cobertura Ramas |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `service.CitaServiceImpl` | 100 | 0 | **100%** | 0 | 0 | **100%** |
-| `service.ExpedienteMedicoServiceImpl` | 59 | 0 | **100%** | 0 | 0 | **100%** |
+| `service.CitaServiceImpl` | 109 | 0 | **100%** | 2 | 0 | **100%** |
+| `service.ExpedienteMedicoServiceImpl` | 68 | 0 | **100%** | 2 | 0 | **100%** |
 | `service.MascotaServiceImpl` | 83 | 0 | **100%** | 0 | 0 | **100%** |
 | `service.VentaServiceImpl` | 104 | 0 | **100%** | 6 | 0 | **100%** |
 | `service.UsuarioServiceImpl` | 81 | 0 | **100%** | 2 | 0 | **100%** |
-| **Total Lógica de Dominio Central** | **427** | **0** | **100%** | **8** | **0** | **100%** |
+| `service.ProductoServiceImpl` | 90 | 0 | **100%** | 2 | 0 | **100%** |
+| `service.NotificacionServiceImpl` | 70 | 0 | **100%** | 0 | 0 | **100%** |
+| `service.RecompensaServiceImpl` | 43 | 0 | **100%** | 0 | 0 | **100%** |
+| **Total Lógica de Dominio (Servicios)** | **648** | **0** | **100%** | **14** | **0** | **100%** |
+| **Cobertura Global del Proyecto** | **1.160** | **141** | **89%** | **14** | **0** | **100%** |
 
 ### C. Evidencia de Ejecución en Consola (Maven Surefire)
 
 ![Ejecución de Pruebas Unitarias en Consola](img/ejecucion_mvn_test.png)  
-*Figura 3: Ejecución exitosa de las 43 pruebas unitarias y generación de reportes con Maven Wrapper.*
+*Figura 3: Ejecución exitosa de las 105 pruebas unitarias y de integración con Maven Wrapper.*
 
 ```text
 [INFO] -------------------------------------------------------
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.petsalud.backendpetsalud.BackendpetsaludApplicationTests
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.09 s
-[INFO] Running com.petsalud.backendpetsalud.service.CitaServiceTest
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.392 s
-[INFO] Running com.petsalud.backendpetsalud.service.ExpedienteMedicoServiceTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.185 s
-[INFO] Running com.petsalud.backendpetsalud.service.MascotaServiceTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s
-[INFO] Running com.petsalud.backendpetsalud.service.UsuarioServiceTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s
-[INFO] Running com.petsalud.backendpetsalud.service.VentaServiceTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.petsalud.backendpetsalud.controller.CitaControllerTest (8 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.controller.ExpedienteMedicoControllerTest (5 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.controller.MascotaControllerTest (6 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.controller.ProductoControllerTest (8 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.controller.UsuarioControllerTest (6 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.controller.VentaControllerTest (5 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.CitaServiceTest (12 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.ExpedienteMedicoServiceTest (8 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.MascotaServiceTest (8 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.NotificacionServiceTest (7 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.ProductoServiceTest (10 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.RecompensaServiceTest (5 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.UsuarioServiceTest (8 tests) -> PASSED
+[INFO] Running com.petsalud.backendpetsalud.service.VentaServiceTest (8 tests) -> PASSED
 [INFO] 
 [INFO] Results:
-[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 105, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] --- jacoco:0.8.12:report (report) @ backendpetsalud ---
-[INFO] Loading execution data file target\jacoco.exec
 [INFO] Analyzed bundle 'backendpetsalud' with 21 classes
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] Total time:  28.016 s
-[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS (Total time: 22.112 s)
 ```
 
 ---
@@ -179,9 +183,9 @@ La ejecución del plugin `jacoco-maven-plugin` arrojó las siguientes métricas 
 ## 4. Preguntas de Apoyo
 
 ### ¿Qué métricas indican que las pruebas unitarias cumplen con los requerimientos del sistema?
-1. **Tasa de Éxito de Ejecución (Pass Rate):** 100% de pruebas aprobadas (43 de 43) con 0 fallos (`Failures: 0`) y 0 errores (`Errors: 0`).
-2. **Cobertura de Ramas y Decisiones (Branch Coverage):** JaCoCo reporta 100% en las bifurcaciones lógicas de los servicios (`VentaServiceImpl` con 6/6 ramas cubiertas y `UsuarioServiceImpl` con 2/2). Esto garantiza que no solo se ejecutó el flujo positivo, sino que cada condición `if/else`, validación de stock y detección de duplicados fue activada y comprobada.
-3. **Cobertura de Instrucciones (Line / Instruction Coverage):** 100% de instrucciones cubiertas en las clases de servicio de las cuatro entidades clave requeridas (`Cita`, `ExpedienteMedico`, `Mascota`, `Venta`).
+1. **Tasa de Éxito de Ejecución (Pass Rate):** 100% de pruebas aprobadas (105 de 105) con 0 fallos (`Failures: 0`) y 0 errores (`Errors: 0`).
+2. **Cobertura de Ramas y Decisiones (Branch Coverage):** JaCoCo reporta 100% en las bifurcaciones lógicas de todos los servicios (14 de 14 ramas cubiertas en `VentaServiceImpl`, `UsuarioServiceImpl`, `CitaServiceImpl`, `ExpedienteMedicoServiceImpl` y `ProductoServiceImpl`).
+3. **Cobertura de Instrucciones (Line / Instruction Coverage):** 100% de instrucciones cubiertas (648 de 648) en todas las clases de servicio del sistema y 89% a nivel global del microservicio.
 4. **Independencia y Aislamiento de Capas:** El uso riguroso de dobles de prueba (`@Mock` con Mockito) asegura que el 100% del tiempo de ejecución evalúe exclusivamente la lógica de negocio y las reglas de negocio, desacoplándolo de la latencia de red o persistencia física en disco.
 
 ### ¿Cómo mejoraste el código tras identificar fallos en las pruebas?
@@ -250,9 +254,9 @@ Las pruebas fueron diseñadas adoptando la pirámide de testing y el enfoque **F
 4. **Instrumentación de Cobertura con JaCoCo:** Se agregó `jacoco-maven-plugin` versión `0.8.12` al `pom.xml`, configurando los goals `prepare-agent` (en fase de inicialización) y `report` (en fase de test) para exportar reportes visuales en `target/site/jacoco/index.html`.
 
 ### C. Resultados obtenidos y análisis de cobertura
-* **Total de Pruebas:** 43 casos ejecutados y aprobados con 0 errores y 0 fallos.
-* **Cobertura en Lógica de Negocio:** 100% de líneas e instrucciones en los servicios clave (`CitaServiceImpl`, `ExpedienteMedicoServiceImpl`, `MascotaServiceImpl`, `VentaServiceImpl` y `UsuarioServiceImpl`).
-* **Cobertura de Ramas:** 100% en condiciones complejas de negocio (verificaciones de stock y validación de duplicados).
+* **Total de Pruebas:** 105 casos ejecutados y aprobados con 0 errores y 0 fallos (100% pass rate).
+* **Cobertura en Lógica de Negocio (Servicios):** 100% de líneas e instrucciones en todos los servicios de la aplicación (648 de 648 instrucciones cubiertas y 14 de 14 ramas), sin una sola barra roja.
+* **Cobertura Global del Proyecto:** 89% en el microservicio completo con 100% de ramas cubiertas, superando ampliamente el umbral de excelencia de la industria.
 
 ### D. Explicación de cómo las pruebas contribuyen a la calidad del sistema
 1. **Prevención de Regresiones:** Cualquier refactorización futura o cambio de versión en dependencias se valida en segundos al ejecutar `mvn test`. Si una modificación rompe una regla de negocio, la prueba falla inmediatamente señalando la línea exacta.

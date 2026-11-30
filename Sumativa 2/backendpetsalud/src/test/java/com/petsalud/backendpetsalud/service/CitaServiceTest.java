@@ -238,4 +238,20 @@ class CitaServiceTest {
         assertThat(citas).hasSize(1);
         assertThat(citas.get(0).getId()).isEqualTo(10L);
     }
+
+    @Test
+    @DisplayName("CP-CIT-12: Fallo al agendar cita si el usuario asignado no posee rol VETERINARIO (Excepción de Control)")
+    void agendarCita_UsuarioNoEsVeterinario_LanzaExcepcion() {
+        // Given
+        Usuario cliente = Usuario.builder().id(3L).rol(Rol.CLIENTE).build();
+        when(mascotaRepository.findById(1L)).thenReturn(Optional.of(mascotaMock));
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(cliente));
+
+        // When / Then
+        assertThatThrownBy(() -> citaService.agendarCita(1L, 3L, fechaHora, "Consulta"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("El usuario asignado no tiene el rol de veterinario");
+
+        verify(citaRepository, never()).save(any(Cita.class));
+    }
 }
