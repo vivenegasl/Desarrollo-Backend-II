@@ -49,3 +49,8 @@ Thumbs.db
 
 # Documents (only PDF submitted to GitHub)
 *.docx
+
+# AI Agent Directives & Instructions (Not for GitHub submission)
+GEMINI.md
+.gemini/
+
