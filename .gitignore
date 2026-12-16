@@ -54,3 +54,9 @@ Thumbs.db
 GEMINI.md
 .gemini/
 
+# Private Video Scripts & Base Archives (Not for GitHub submission)
+guion_video*.md
+**/guion_video*.md
+*.7z
+
+

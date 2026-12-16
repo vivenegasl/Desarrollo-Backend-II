@@ -1,0 +1,2736 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Clínica PetSalud - API REST Backend (OpenAPI & HATEOAS)",
+    "description": "API RESTful hipermedia (HATEOAS) para la gestión integral de Clínica Veterinaria PetSalud: citas, expedientes médicos, mascotas, inventario, ventas, recompensas y notificaciones. Protegida con Spring Security 6, JWT y RBAC (CLIENTE, VETERINARIO, ADMIN).",
+    "contact": {
+      "name": "Víctor Venegas Lindzay - PetSalud",
+      "email": "contacto@petsalud.cl"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://spring.io"
+    },
+    "version": "2.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Notificaciones",
+      "description": "Envío de recordatorios médicos, promociones y gestión de lectura"
+    },
+    {
+      "name": "Ventas y Transacciones",
+      "description": "Procesamiento transaccional de ventas, control de stock, fidelización y HATEOAS"
+    },
+    {
+      "name": "Productos e Inventario",
+      "description": "Catálogo público de productos, categorías y alertas de stock bajo"
+    },
+    {
+      "name": "Autenticación",
+      "description": "Autenticación mediante credenciales y emisión de tokens JWT (HS256)"
+    },
+    {
+      "name": "Mascotas",
+      "description": "Administración de perfiles de mascotas y relación con propietarios, citas y expedientes"
+    },
+    {
+      "name": "Expedientes Médicos",
+      "description": "Gestión confidencial de fichas clínicas veterinarias (Acceso restringido: VETERINARIO / ADMIN)"
+    },
+    {
+      "name": "Programa de Recompensas",
+      "description": "Gestión de puntos acumulados, beneficios de fidelización y enlaces HATEOAS"
+    },
+    {
+      "name": "Citas Veterinarias",
+      "description": "Gestión de agendamiento, estados, horarios veterinarios y enlaces HATEOAS de citas"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Registro público de clientes y administración de cuentas (ADMIN)"
+    }
+  ],
+  "paths": {
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Obtener usuario por ID",
+        "description": "Consulta el perfil de usuario sin exponer el hash de contraseña.",
+        "operationId": "obtenerUsuarioPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso restringido a ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar usuario",
+        "description": "Actualiza datos de contacto o rol administrativo (solo ADMIN).",
+        "operationId": "actualizarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Eliminar usuario",
+        "description": "Da de baja una cuenta por ID (solo ADMIN).",
+        "operationId": "eliminarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Usuario eliminado"
+          }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "get": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Obtener producto por ID",
+        "description": "Consulta un producto específico del catálogo público.",
+        "operationId": "obtenerProductoPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Producto no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Actualizar producto",
+        "description": "Actualiza precio, descripción o stock de un producto existente.",
+        "operationId": "actualizarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Producto no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto actualizado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Eliminar producto",
+        "description": "Elimina un producto del catálogo (solo ADMIN).",
+        "operationId": "eliminarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Producto eliminado"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}/leida": {
+      "put": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Marcar notificación como leída",
+        "description": "Actualiza el estado de lectura a true.",
+        "operationId": "marcarComoLeida",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Notificación marcada como leída"
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Obtener mascota por ID",
+        "description": "Consulta el perfil de una mascota específica.",
+        "operationId": "obtenerMascotaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Mascota no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Mascota encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Actualizar mascota",
+        "description": "Modifica los datos clínicos o identificatorios de una mascota.",
+        "operationId": "actualizarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Mascota actualizada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mascota no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Eliminar mascota",
+        "description": "Elimina el registro de una mascota por su ID.",
+        "operationId": "eliminarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Mascota eliminada"
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/estado": {
+      "put": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Actualizar estado de cita",
+        "description": "Actualiza el estado dentro de la máquina permitida (Agendada, Completada, Cancelada).",
+        "operationId": "actualizarEstadoCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "description": "Nuevo estado (Agendada, Completada, Cancelada)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Completada"
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Cita no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso restringido a VETERINARIO o ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Estado inválido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Estado actualizado correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas": {
+      "get": {
+        "tags": [
+          "Ventas y Transacciones"
+        ],
+        "summary": "Listar todas las ventas",
+        "description": "Reporte consolidado de ventas de Clínica PetSalud (acceso exclusivo ADMIN).",
+        "operationId": "listarTodasLasVentas",
+        "responses": {
+          "200": {
+            "description": "Ventas consolidadas listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso restringido a ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ventas y Transacciones"
+        ],
+        "summary": "Realizar venta",
+        "description": "Registra una venta atómica, descuenta inventario y acredita puntos de recompensa al cliente.",
+        "operationId": "realizarVenta",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "query",
+            "description": "ID del cliente comprador",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Carrito vacío o stock insuficiente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario o productos no encontrados",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Venta procesada exitosamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/registro": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Registrar usuario cliente",
+        "description": "Endpoint público de registro; cifra la contraseña con BCrypt y asigna rol CLIENTE.",
+        "operationId": "registrarUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario registrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Email duplicado o datos inválidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Programa de Recompensas"
+        ],
+        "summary": "Listar recompensas por usuario",
+        "description": "Consulta el historial de puntos acumulados por un cliente.",
+        "operationId": "listarRecompensasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recompensas del usuario listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Programa de Recompensas"
+        ],
+        "summary": "Asignar recompensa a usuario",
+        "description": "Acredita puntos positivos al perfil de fidelización del cliente.",
+        "operationId": "agregarRecompensa",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recompensa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Cantidad de puntos inválida",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Recompensa agregada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Listar todos los productos",
+        "description": "Retorna el catálogo completo con enlaces HATEOAS.",
+        "operationId": "listarProductos",
+        "responses": {
+          "200": {
+            "description": "Catálogo listado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Crear producto",
+        "description": "Agrega un nuevo producto al catálogo veterinario (VETERINARIO / ADMIN).",
+        "operationId": "agregarProducto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Acceso denegado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Producto duplicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Producto creado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar notificaciones por usuario",
+        "description": "Obtiene todas las notificaciones de un usuario.",
+        "operationId": "listarNotificacionesPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado obtenido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Enviar notificación",
+        "description": "Emite una nueva notificación para un usuario registrado.",
+        "operationId": "enviarNotificacion",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Notificacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Notificación enviada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar mascotas por propietario",
+        "description": "Obtiene todas las mascotas pertenecientes a un dueño.",
+        "operationId": "listarMascotasPorPropietario",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mascotas del propietario listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Registrar mascota",
+        "description": "Asocia una nueva mascota a un propietario existente.",
+        "operationId": "registrarMascota",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mascota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos obligatorios faltantes",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Mascota registrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Propietario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes": {
+      "get": {
+        "tags": [
+          "Expedientes Médicos"
+        ],
+        "summary": "Listar todos los expedientes médicos",
+        "description": "Retorna el catálogo completo de fichas clínicas con enlaces HATEOAS.",
+        "operationId": "listarTodosLosExpedientes",
+        "responses": {
+          "403": {
+            "description": "Acceso restringido a VETERINARIO o ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado obtenido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Expedientes Médicos"
+        ],
+        "summary": "Crear registro clínico",
+        "description": "Registra un nuevo diagnóstico y tratamiento validando campos obligatorios y rol VETERINARIO.",
+        "operationId": "agregarRegistro",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "query",
+            "description": "ID de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "veterinarioId",
+            "in": "query",
+            "description": "ID del veterinario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpedienteMedico"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Campos clínicos incompletos o usuario no veterinario",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado por rol",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Expediente médico registrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas": {
+      "get": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Listar todas las citas",
+        "description": "Retorna la colección completa de citas con enlaces HATEOAS por recurso.",
+        "operationId": "listarTodasLasCitas",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Agendar nueva cita veterinaria",
+        "description": "Programa una cita validando existencia de mascota, rol VETERINARIO y disponibilidad de horario.",
+        "operationId": "agendarCita",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "query",
+            "description": "ID de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          },
+          {
+            "name": "veterinarioId",
+            "in": "query",
+            "description": "ID del veterinario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 2
+          },
+          {
+            "name": "fechaHora",
+            "in": "query",
+            "description": "Fecha y hora ISO-8601",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-20T11:00:00"
+          },
+          {
+            "name": "motivo",
+            "in": "query",
+            "description": "Motivo clínico de la atención",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Vacunación anual"
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Mascota o veterinario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto de horario: veterinario ocupado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Cita agendada exitosamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o usuario sin rol VETERINARIO",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registrar nuevo cliente",
+        "description": "Crea una cuenta nueva con rol CLIENTE por seguridad (sin escalamiento de privilegios) y emite su token JWT.",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos inválidos o correo duplicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Usuario registrado exitosamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión",
+        "description": "Autentica al usuario y retorna un token JWT Bearer junto a su perfil y rol.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Credenciales inválidas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Autenticación exitosa",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/{id}": {
+      "get": {
+        "tags": [
+          "Ventas y Transacciones"
+        ],
+        "summary": "Obtener venta por ID",
+        "description": "Consulta el detalle de una transacción con enlaces al historial y recompensas del cliente.",
+        "operationId": "obtenerVentaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Venta no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Venta encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Ventas y Transacciones"
+        ],
+        "summary": "Listar ventas por cliente",
+        "description": "Obtiene el historial de compras de un cliente.",
+        "operationId": "listarVentasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compras del cliente listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar todos los usuarios",
+        "description": "Listado general de cuentas registradas (solo ADMIN).",
+        "operationId": "listarUsuarios",
+        "responses": {
+          "200": {
+            "description": "Usuarios listados",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuario"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso restringido a ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas": {
+      "get": {
+        "tags": [
+          "Programa de Recompensas"
+        ],
+        "summary": "Listar todas las recompensas",
+        "description": "Obtiene el registro global de puntos acumulados.",
+        "operationId": "listarTodasLasRecompensas",
+        "responses": {
+          "200": {
+            "description": "Recompensas listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}": {
+      "get": {
+        "tags": [
+          "Programa de Recompensas"
+        ],
+        "summary": "Obtener recompensa por ID",
+        "description": "Consulta un movimiento de puntos específico.",
+        "operationId": "obtenerRecompensaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recompensa encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recompensa no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Programa de Recompensas"
+        ],
+        "summary": "Eliminar recompensa",
+        "description": "Elimina un registro de puntos (solo ADMIN).",
+        "operationId": "eliminarRecompensa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recompensa eliminada"
+          }
+        }
+      }
+    },
+    "/api/productos/stock-bajo": {
+      "get": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Alertar productos con stock bajo",
+        "description": "Lista productos con inventario inferior al umbral indicado.",
+        "operationId": "listarProductosConStockBajo",
+        "parameters": [
+          {
+            "name": "cantidad",
+            "in": "query",
+            "description": "Umbral de stock",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de productos críticos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/categoria": {
+      "get": {
+        "tags": [
+          "Productos e Inventario"
+        ],
+        "summary": "Listar productos por categoría",
+        "description": "Filtra productos por categoría (Alimentos, Medicamentos, Accesorios).",
+        "operationId": "listarProductosPorCategoria",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "description": "Nombre de categoría",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Alimentos"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Productos filtrados",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Obtener notificación por ID",
+        "description": "Consulta el detalle de una notificación.",
+        "operationId": "obtenerNotificacionPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificación encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Notificación no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Eliminar notificación",
+        "description": "Elimina una notificación por ID.",
+        "operationId": "eliminarNotificacion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Notificación eliminada"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar notificaciones no leídas",
+        "description": "Filtra únicamente las notificaciones pendientes de lectura.",
+        "operationId": "listarNotificacionesNoLeidas",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado obtenido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar todas las mascotas",
+        "description": "Retorna todas las mascotas registradas con enlaces HATEOAS a citas y expedientes.",
+        "operationId": "listarTodasLasMascotas",
+        "responses": {
+          "200": {
+            "description": "Listado obtenido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}": {
+      "get": {
+        "tags": [
+          "Expedientes Médicos"
+        ],
+        "summary": "Obtener expediente por ID",
+        "description": "Consulta una ficha médica específica con enlaces hacia la mascota y sus citas.",
+        "operationId": "obtenerRegistroPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Expediente no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Expediente encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Expedientes Médicos"
+        ],
+        "summary": "Eliminar expediente médico",
+        "description": "Operación administrativa exclusiva del rol ADMIN.",
+        "operationId": "eliminarRegistro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Expediente eliminado"
+          },
+          "403": {
+            "description": "Acceso restringido a ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Expedientes Médicos"
+        ],
+        "summary": "Listar historial médico por mascota",
+        "description": "Obtiene todos los registros clínicos de una mascota.",
+        "operationId": "listarRegistrosPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial obtenido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Obtener cita por ID",
+        "description": "Consulta el detalle de una cita específica e incluye enlaces a mascota, agenda y acciones.",
+        "operationId": "obtenerCitaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cita encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cita no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Cancelar cita (borrado lógico)",
+        "description": "Cambia el estado de la cita a Cancelada preservando la trazabilidad histórica.",
+        "operationId": "cancelarCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cita cancelada conservando su registro",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cita no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}": {
+      "get": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Listar citas por veterinario",
+        "description": "Consulta la agenda de citas asignadas a un médico veterinario.",
+        "operationId": "listarCitasPorVeterinario",
+        "parameters": [
+          {
+            "name": "veterinarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agenda obtenida",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso restringido a VETERINARIO o ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Listar citas por mascota",
+        "description": "Obtiene las citas asociadas a una mascota específica.",
+        "operationId": "listarCitasPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas de la mascota listadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas": {
+      "get": {
+        "tags": [
+          "Citas Veterinarias"
+        ],
+        "summary": "Listar citas en rango de fechas",
+        "description": "Filtra citas programadas entre dos marcas temporales ISO-8601.",
+        "operationId": "listarCitasEntreFechas",
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "description": "Inicio ISO-8601",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-01T00:00:00"
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "description": "Fin ISO-8601",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-31T23:59:59"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Citas filtradas por rango",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoria": {
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Mascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "raza": {
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          },
+          "sexo": {
+            "type": "string"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "raza": {
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          },
+          "sexo": {
+            "type": "string"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelCita": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fechaHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "number"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "productos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Producto"
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Recompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "puntos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "puntos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "diagnostico": {
+            "type": "string"
+          },
+          "tratamiento": {
+            "type": "string"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "diagnostico": {
+            "type": "string"
+          },
+          "tratamiento": {
+            "type": "string"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "required": [
+          "apellido",
+          "email",
+          "nombre",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 2147483647,
+            "minLength": 6,
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "CollectionModelEntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "ventaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelUsuario": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "usuarioList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelUsuario"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "recompensaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productoList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "notificacionList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "mascotaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "expedienteMedicoList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelCita": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "citaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Ingrese su token JWT obtenido mediante /api/auth/login",
+        "name": "bearerAuth",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
